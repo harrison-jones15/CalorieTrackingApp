@@ -1,23 +1,25 @@
+import { useState } from "react";
 import {
+  PanResponder,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { DailyLog, FoodPreset, LogEntry } from "./types";
+import { LogEntry } from "./types";
+import { calculateDailyTotals } from "./utils/calculateDailyTotals";
 
 export default function Index() {
   const today = new Date().toISOString().split("T")[0];
-  const foodPreset: FoodPreset = {
-    id: "1",
-    name: "Raw Chicken Breast",
-    caloriesPer100g: 115,
-    proteinPer100g: 21.5,
-    carbsPer100g: 0,
-    fatPer100g: 3.3,
-  };
-  const mockItems: LogEntry[] = [
+  const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000)
+    .toISOString()
+    .split("T")[0];
+  const twoDaysAgo = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000)
+    .toISOString()
+    .split("T")[0];
+
+  const mockItemsToday: LogEntry[] = [
     {
       id: "1",
       name: "Chicken Breast",
@@ -30,59 +32,139 @@ export default function Index() {
       eatenAt: today,
     },
   ];
-  const mockLog: DailyLog = {
-    date: today,
-    target: {
-      calories: 2000,
-      protein: 120,
-      carbs: 225,
-      fat: 70,
+
+  const mockItemsYesterday: LogEntry[] = [
+    {
+      id: "2",
+      name: "Oatmeal",
+      grams: 100,
+      calories: 150,
+      protein: 5,
+      carbs: 27,
+      fat: 3,
+      eatenAt: yesterday,
     },
-    items: mockItems,
+    {
+      id: "3",
+      name: "Banana",
+      grams: 118,
+      calories: 105,
+      protein: 1,
+      carbs: 27,
+      fat: 0.3,
+      eatenAt: yesterday,
+    },
+  ];
+
+  const mockItemsTwoDaysAgo: LogEntry[] = [
+    {
+      id: "4",
+      name: "Greek Yogurt",
+      grams: 150,
+      calories: 130,
+      protein: 12,
+      carbs: 8,
+      fat: 4,
+      eatenAt: twoDaysAgo,
+    },
+  ];
+
+  const mockLogs = [
+  {
+    date: "2026-08-04",
+    target: { calories: 2000, protein: 120, carbs: 225, fat: 70 },
+    items: [],
     totals: {
-      consumedCalories: 230,
-      consumedProtein: 43,
+      consumedCalories: 0,
+      consumedProtein: 0,
       consumedCarbs: 0,
-      consumedFat: 6.6,
-      remainingCalories: 1770, // should match target.calories - consumedCalories
+      consumedFat: 0,
+      remainingCalories: 2000,
     },
-  };
+  },
+  {
+    date: "2026-08-03",
+    target: { calories: 2000, protein: 120, carbs: 225, fat: 70 },
+    items: [],
+    totals: {
+      consumedCalories: 300,
+      consumedProtein: 25,
+      consumedCarbs: 40,
+      consumedFat: 10,
+      remainingCalories: 1700,
+    },
+  },
+  ];
+
+  const [currentDayIndex, setCurrentDayIndex] = useState(0);
+  const currentLog = mockLogs[currentDayIndex];
+  const dailyTotals = calculateDailyTotals(currentLog.items, currentLog.target);
+
+  const panResponder = PanResponder.create({
+    onMoveShouldSetPanResponder: (_, gestureState) =>
+      Math.abs(gestureState.dx) > Math.abs(gestureState.dy) &&
+      Math.abs(gestureState.dx) > 10,
+    onPanResponderRelease: (_, gestureState) => {
+      if (gestureState.dx < -50 && currentDayIndex < mockLogs.length - 1) {
+        setCurrentDayIndex((index) => Math.min(index + 1, mockLogs.length - 1));
+      }
+
+      if (gestureState.dx > 50 && currentDayIndex > 0) {
+        setCurrentDayIndex((index) => Math.max(index - 1, 0));
+      }
+    },
+  });
+
+  const canSwipeLeft = currentDayIndex < mockLogs.length - 1;
+  const canSwipeRight = currentDayIndex > 0;
 
   return (
-    // SafeAreaView keeps content out of the notch / status bar on iPhone
     <SafeAreaView style={styles.safe}>
-      <View style={styles.container}>
+      <View style={styles.container} {...panResponder.panHandlers}>
         <Text style={styles.title}>Calorie Tracking</Text>
-        <Text style={styles.subtitle}>Today: {mockLog.date}</Text>
+        <Text style={styles.subtitle}>{currentLog.date}</Text>
+        <Text style={styles.swipeHint}>
+          Swipe left to see older days, right to go back.
+        </Text>
 
         <View style={styles.cardPlaceholder}>
           <Text style={styles.cardTitle}>Daily progress</Text>
 
           <View style={styles.summaryRow}>
             <Text style={styles.cardText}>Target</Text>
-            <Text style={styles.cardValue}>{mockLog.target.calories}</Text>
+            <Text style={styles.cardValue}>{currentLog.target.calories}</Text>
           </View>
           <View style={styles.summaryRow}>
             <Text style={styles.cardText}>Consumed</Text>
-            <Text style={styles.cardValue}>{mockLog.totals.consumedCalories}</Text>
+            <Text style={styles.cardValue}>{dailyTotals.consumedCalories}</Text>
           </View>
           <View style={styles.summaryRow}>
             <Text style={styles.cardText}>Remaining</Text>
-            <Text style={styles.cardValue}>{mockLog.totals.remainingCalories}</Text>
+            <Text style={styles.cardValue}>{dailyTotals.remainingCalories}</Text>
           </View>
-
-          {/* TODO: optional — protein / carbs / fat from mockLog.totals */}
         </View>
+
         <View style={styles.entriesRow}>
-          <Text style={styles.entriesLabel}>Entries: {mockLog.items.length}</Text>
+          <Text style={styles.entriesLabel}>
+            Entries: {currentLog.items.length}
+          </Text>
           <TouchableOpacity style={styles.addButton}>
             <Text style={styles.addButtonText}>+ Add</Text>
           </TouchableOpacity>
         </View>
 
-        {mockLog.items.length === 0 ? (
+        {currentLog.items.length === 0 ? (
           <Text style={styles.empty}>No entries yet.</Text>
         ) : null}
+
+        <View style={styles.navigationRow}>
+          <Text style={styles.navigationText}>
+            {canSwipeRight ? "Swipe right for newer day" : ""}
+          </Text>
+          <Text style={styles.navigationText}>
+            {canSwipeLeft ? "Swipe left for older day" : ""}
+          </Text>
+        </View>
       </View>
     </SafeAreaView>
   );
@@ -154,5 +236,20 @@ const styles = StyleSheet.create({
   cardValue: {
     fontSize: 15,
     fontWeight: "600",
+  },
+  swipeHint: {
+    color: "#666666",
+    fontSize: 14,
+    marginBottom: 18,
+    textAlign: "center",
+  },
+  navigationRow: {
+    marginTop: 18,
+    flexDirection: "row",
+    justifyContent: "space-between",
+  },
+  navigationText: {
+    color: "#888888",
+    fontSize: 12,
   },
 });
