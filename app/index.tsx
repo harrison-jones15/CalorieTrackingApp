@@ -1,176 +1,81 @@
-import { useState } from "react";
 import {
-  PanResponder,
   StyleSheet,
   Text,
-  TouchableOpacity,
-  View,
+  View
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { LogEntry } from "./types";
-import { calculateDailyTotals } from "./utils/calculateDailyTotals";
+import { DailyLog, DailyLogsByDate } from "./types";
 
 export default function Index() {
-  const today = new Date().toISOString().split("T")[0];
-  const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000)
-    .toISOString()
-    .split("T")[0];
-  const twoDaysAgo = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000)
-    .toISOString()
-    .split("T")[0];
-
-  const mockItemsToday: LogEntry[] = [
-    {
-      id: "1",
-      name: "Chicken Breast",
-      foodPresetId: "1",
-      grams: 200,
-      calories: 230,
-      protein: 43,
-      carbs: 0,
-      fat: 6.6,
-      eatenAt: today,
-    },
-  ];
-
-  const mockItemsYesterday: LogEntry[] = [
-    {
-      id: "2",
-      name: "Oatmeal",
-      grams: 100,
-      calories: 150,
-      protein: 5,
-      carbs: 27,
-      fat: 3,
-      eatenAt: yesterday,
-    },
-    {
-      id: "3",
-      name: "Banana",
-      grams: 118,
-      calories: 105,
-      protein: 1,
-      carbs: 27,
-      fat: 0.3,
-      eatenAt: yesterday,
-    },
-  ];
-
-  const mockItemsTwoDaysAgo: LogEntry[] = [
-    {
-      id: "4",
-      name: "Greek Yogurt",
-      grams: 150,
-      calories: 130,
-      protein: 12,
-      carbs: 8,
-      fat: 4,
-      eatenAt: twoDaysAgo,
-    },
-  ];
-
-  const mockLogs = [
-  {
-    date: "2026-08-04",
-    target: { calories: 2000, protein: 120, carbs: 225, fat: 70 },
-    items: [],
+  const settings = {
+    defaultMaintenanceCalories: 2200,
+  };
+  const day: DailyLog = {
+    date: "2026-09-01",
+    maintenanceCalories: 2200,
+    items: [
+      {
+        id: "1",
+        name: "Breakfast",
+        description: "Toast and eggs",
+        calories: 420,
+        datetimeEaten: "2026-09-01T08:30:00",
+      },
+      {
+        id: "2",
+        name: "Lunch",
+        description: "Chicken wrap",
+        calories: 610,
+        datetimeEaten: "2026-09-01T13:00:00",
+      },
+    ],
     totals: {
-      consumedCalories: 0,
-      consumedProtein: 0,
-      consumedCarbs: 0,
-      consumedFat: 0,
-      remainingCalories: 2000,
+      consumedCalories: 1030,
+      remainingCalories: 1170,
     },
-  },
-  {
-    date: "2026-08-03",
-    target: { calories: 2000, protein: 120, carbs: 225, fat: 70 },
-    items: [],
-    totals: {
-      consumedCalories: 300,
-      consumedProtein: 25,
-      consumedCarbs: 40,
-      consumedFat: 10,
-      remainingCalories: 1700,
+  };
+
+  const dailyLogsByDate: DailyLogsByDate = {
+    "2026-09-01": {
+      date: "2026-09-01",
+      maintenanceCalories: 2200,
+      items: [
+        {
+          id: "1",
+          name: "Breakfast",
+          description: "Toast and eggs",
+          calories: 420,
+          datetimeEaten: "2026-09-01T08:30:00",
+        },
+      ],
+      totals: {
+        consumedCalories: 420,
+        remainingCalories: 1780,
+      },
     },
-  },
-  ];
-
-  const [currentDayIndex, setCurrentDayIndex] = useState(0);
-  const currentLog = mockLogs[currentDayIndex];
-  const dailyTotals = calculateDailyTotals(currentLog.items, currentLog.target);
-
-  const panResponder = PanResponder.create({
-    onMoveShouldSetPanResponder: (_, gestureState) =>
-      Math.abs(gestureState.dx) > Math.abs(gestureState.dy) &&
-      Math.abs(gestureState.dx) > 10,
-    onPanResponderRelease: (_, gestureState) => {
-      if (gestureState.dx < -50 && currentDayIndex < mockLogs.length - 1) {
-        setCurrentDayIndex((index) => Math.min(index + 1, mockLogs.length - 1));
-      }
-
-      if (gestureState.dx > 50 && currentDayIndex > 0) {
-        setCurrentDayIndex((index) => Math.max(index - 1, 0));
-      }
+    "2026-09-02": {
+      date: "2026-09-02",
+      maintenanceCalories: 2200,
+      items: [],
+      totals: {
+        consumedCalories: 0,
+        remainingCalories: 2200,
+      },
     },
-  });
-
-  const canSwipeLeft = currentDayIndex < mockLogs.length - 1;
-  const canSwipeRight = currentDayIndex > 0;
+  };
 
   return (
     <SafeAreaView style={styles.safe}>
-      <View style={styles.container} {...panResponder.panHandlers}>
-        <Text style={styles.title}>Calorie Tracking</Text>
-        <Text style={styles.subtitle}>{currentLog.date}</Text>
-        <Text style={styles.swipeHint}>
-          Swipe left to see older days, right to go back.
+      <View style={styles.container}>
+        <Text style={styles.title}>Calorie Tracking App</Text>
+        <Text style={styles.subtitle}>
+          Daily Logs and Totals (Mock Data)
         </Text>
-
-        <View style={styles.cardPlaceholder}>
-          <Text style={styles.cardTitle}>Daily progress</Text>
-
-          <View style={styles.summaryRow}>
-            <Text style={styles.cardText}>Target</Text>
-            <Text style={styles.cardValue}>{currentLog.target.calories}</Text>
-          </View>
-          <View style={styles.summaryRow}>
-            <Text style={styles.cardText}>Consumed</Text>
-            <Text style={styles.cardValue}>{dailyTotals.consumedCalories}</Text>
-          </View>
-          <View style={styles.summaryRow}>
-            <Text style={styles.cardText}>Remaining</Text>
-            <Text style={styles.cardValue}>{dailyTotals.remainingCalories}</Text>
-          </View>
-        </View>
-
-        <View style={styles.entriesRow}>
-          <Text style={styles.entriesLabel}>
-            Entries: {currentLog.items.length}
-          </Text>
-          <TouchableOpacity style={styles.addButton}>
-            <Text style={styles.addButtonText}>+ Add</Text>
-          </TouchableOpacity>
-        </View>
-
-        {currentLog.items.length === 0 ? (
-          <Text style={styles.empty}>No entries yet.</Text>
-        ) : null}
-
-        <View style={styles.navigationRow}>
-          <Text style={styles.navigationText}>
-            {canSwipeRight ? "Swipe right for newer day" : ""}
-          </Text>
-          <Text style={styles.navigationText}>
-            {canSwipeLeft ? "Swipe left for older day" : ""}
-          </Text>
-        </View>
       </View>
     </SafeAreaView>
   );
 }
 
-// Like CSS, but JavaScript objects — camelCase, numbers often mean "dp"
 const styles = StyleSheet.create({
   safe: {
     flex: 1,
