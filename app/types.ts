@@ -6,7 +6,7 @@ export interface UserSettings {
 // Food or drink log entries
 export interface LogEntry {
   id: string;
-  name: string; // provided name
+  name?: string; // provided name or Unnamed meal if not provided
   description?: string; // Optional description of the item
   calories: number;
   datetimeEaten: string; // ISO date-time string

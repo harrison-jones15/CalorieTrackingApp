@@ -8,7 +8,7 @@ import {
   View
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { DailyLog, DailyLogsByDate } from "./types";
+import { DailyLogsByDate } from "./types";
 
 function formatDate(date: Date) {
   return date.toLocaleDateString(undefined, {
@@ -50,32 +50,7 @@ export default function Index() {
   const settings = {
     defaultMaintenanceCalories: 2200,
   };
-  const day: DailyLog = {
-    date: "2026-09-01",
-    maintenanceCalories: 2200,
-    items: [
-      {
-        id: "1",
-        name: "Breakfast",
-        description: "Toast and eggs",
-        calories: 420,
-        datetimeEaten: "2026-09-01T08:30:00",
-      },
-      {
-        id: "2",
-        name: "Lunch",
-        description: "Chicken wrap",
-        calories: 610,
-        datetimeEaten: "2026-09-01T13:00:00",
-      },
-    ],
-    totals: {
-      consumedCalories: 1030,
-      remainingCalories: 1170,
-    },
-  };
   
-
   const dailyLogsByDate: DailyLogsByDate = {
     "2026-09-01": {
       date: "2026-09-01",
@@ -104,6 +79,32 @@ export default function Index() {
       },
     },
   };
+
+  const currentDay = dailyLogsByDate[selectedDateKey] ?? {
+    date: selectedDateKey,
+    maintenanceCalories: settings.defaultMaintenanceCalories,
+    items: [],
+    totals: {
+      consumedCalories: 0,
+      remainingCalories: settings.defaultMaintenanceCalories,
+    },
+  };
+
+  const intakeCalories = currentDay.items.reduce(
+    (total, item) => total + item.calories,
+    0
+  );
+
+  const maintenanceCalories = currentDay.maintenanceCalories;
+  const remainingCalories = Math.max(
+    0,
+    maintenanceCalories - intakeCalories
+  );
+
+  const progressPercent =
+    maintenanceCalories > 0
+      ? Math.min((intakeCalories / maintenanceCalories) * 100, 100)
+      : 0;
 
 
 
@@ -157,6 +158,46 @@ export default function Index() {
               </Pressable>
             );
           })}
+        </View>
+                <View style={styles.calorieSummary}>
+          <View style={styles.calorieSummaryHeader}>
+            <Text style={styles.calorieSummaryTitle}>Calories</Text>
+            <Text style={styles.calorieSummaryTotal}>
+              {intakeCalories} / {maintenanceCalories} kcal
+            </Text>
+          </View>
+
+          <View style={styles.progressTrack}>
+            <View
+              style={[
+                styles.progressFill,
+                { width: `${progressPercent}%` },
+              ]}
+            />
+          </View>
+
+          <View style={styles.calorieValues}>
+            <View style={styles.calorieValue}>
+              <Text style={styles.calorieValueLabel}>Intake</Text>
+              <Text style={styles.calorieValueNumber}>
+                {intakeCalories}
+              </Text>
+            </View>
+
+            <View style={styles.calorieValue}>
+              <Text style={styles.calorieValueLabel}>Maintenance</Text>
+              <Text style={styles.calorieValueNumber}>
+                {maintenanceCalories}
+              </Text>
+            </View>
+
+            <View style={styles.calorieValue}>
+              <Text style={styles.calorieValueLabel}>Left</Text>
+              <Text style={styles.calorieValueNumber}>
+                {remainingCalories}
+              </Text>
+            </View>
+          </View>
         </View>
       </View>
     </SafeAreaView>
@@ -281,5 +322,53 @@ const styles = StyleSheet.create({
   },
   selectedDayNumber: {
     color: "#ffffff",
+  },
+    calorieSummary: {
+    backgroundColor: "#f6f6f8",
+    borderRadius: 16,
+    padding: 18,
+    marginBottom: 24,
+  },
+  calorieSummaryHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 14,
+  },
+  calorieSummaryTitle: {
+    fontSize: 20,
+    fontWeight: "700",
+  },
+  calorieSummaryTotal: {
+    fontSize: 14,
+    color: "#666666",
+  },
+  progressTrack: {
+    height: 12,
+    borderRadius: 6,
+    backgroundColor: "#dddddd",
+    overflow: "hidden",
+    marginBottom: 18,
+  },
+  progressFill: {
+    height: "100%",
+    borderRadius: 6,
+    backgroundColor: "#6b9cff",
+  },
+  calorieValues: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+  },
+  calorieValue: {
+    alignItems: "center",
+  },
+  calorieValueLabel: {
+    fontSize: 13,
+    color: "#666666",
+    marginBottom: 4,
+  },
+  calorieValueNumber: {
+    fontSize: 18,
+    fontWeight: "700",
   },
 });
