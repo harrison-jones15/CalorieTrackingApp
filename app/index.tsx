@@ -1,4 +1,8 @@
+
+import DateTimePicker from "@react-native-community/datetimepicker";
+import { useState } from "react";
 import {
+  Pressable,
   StyleSheet,
   Text,
   View
@@ -6,7 +10,43 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { DailyLog, DailyLogsByDate } from "./types";
 
+function formatDate(date: Date) {
+  return date.toLocaleDateString(undefined, {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  });
+}
+
+function getDateKey(date: Date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
+
+function getSevenDayRange(selectedDate: Date) {
+  return Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(selectedDate);
+    date.setDate(selectedDate.getDate() + (index - 3));
+    return date;
+  });
+}
+
 export default function Index() {
+  const [selectedDate, setSelectedDate] = useState(new Date());
+
+  const handleDateChange = (_event: unknown, date?: Date) => {
+    if (date) {
+      setSelectedDate(date);
+    }
+  };
+
+  const sevenDayRange = getSevenDayRange(selectedDate);
+  const selectedDateKey = getDateKey(selectedDate);
+
   const settings = {
     defaultMaintenanceCalories: 2200,
   };
@@ -34,6 +74,7 @@ export default function Index() {
       remainingCalories: 1170,
     },
   };
+  
 
   const dailyLogsByDate: DailyLogsByDate = {
     "2026-09-01": {
@@ -64,13 +105,59 @@ export default function Index() {
     },
   };
 
+
+
+
+
+
+
+
+
+
   return (
     <SafeAreaView style={styles.safe}>
       <View style={styles.container}>
-        <Text style={styles.title}>Calorie Tracking App</Text>
-        <Text style={styles.subtitle}>
-          Daily Logs and Totals (Mock Data)
-        </Text>
+        <View style={styles.datePickerRow}>
+          <Text style={styles.dateLabel}>Selected day</Text>
+
+          <DateTimePicker
+            value={selectedDate}
+            mode="date"
+            display="compact"
+            onChange={handleDateChange}
+            themeVariant="light"
+          />
+        </View>
+                <View style={styles.daysRow}>
+          {sevenDayRange.map((date) => {
+            const dateKey = getDateKey(date);
+            const isSelected = dateKey === selectedDateKey;
+
+            return (
+              <Pressable
+                key={dateKey}
+                style={styles.dayButton}
+                onPress={() => setSelectedDate(date)}
+              >
+                <View
+                  style={[
+                    styles.dayCircle,
+                    isSelected && styles.selectedDayCircle,
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.dayNumber,
+                      isSelected && styles.selectedDayNumber,
+                    ]}
+                  >
+                    {date.getDate()}
+                  </Text>
+                </View>
+              </Pressable>
+            );
+          })}
+        </View>
       </View>
     </SafeAreaView>
   );
@@ -156,5 +243,43 @@ const styles = StyleSheet.create({
   navigationText: {
     color: "#888888",
     fontSize: 12,
+  },
+  datePickerRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 24,
+  },
+  dateLabel: {
+    fontSize: 18,
+    fontWeight: "600",
+  },
+    daysRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 24,
+  },
+  dayButton: {
+    flex: 1,
+    alignItems: "center",
+  },
+  dayCircle: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  selectedDayCircle: {
+    backgroundColor: "#6b9cff",
+  },
+  dayNumber: {
+    fontSize: 16,
+    fontWeight: "600",
+    color: "#333333",
+  },
+  selectedDayNumber: {
+    color: "#ffffff",
   },
 });
