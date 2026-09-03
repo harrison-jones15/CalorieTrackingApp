@@ -1,12 +1,7 @@
-
 import DateTimePicker from "@react-native-community/datetimepicker";
+import { useRouter } from "expo-router";
 import { useState } from "react";
-import {
-  Pressable,
-  StyleSheet,
-  Text,
-  View
-} from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { DailyLogsByDate } from "./types";
 
@@ -36,6 +31,7 @@ function getSevenDayRange(selectedDate: Date) {
 }
 
 export default function Index() {
+  const router = useRouter();
   const [selectedDate, setSelectedDate] = useState(new Date());
 
   const handleDateChange = (_event: unknown, date?: Date) => {
@@ -50,7 +46,7 @@ export default function Index() {
   const settings = {
     defaultMaintenanceCalories: 2200,
   };
-  
+
   const dailyLogsByDate: DailyLogsByDate = {
     "2026-09-01": {
       date: "2026-09-01",
@@ -92,28 +88,16 @@ export default function Index() {
 
   const intakeCalories = currentDay.items.reduce(
     (total, item) => total + item.calories,
-    0
+    0,
   );
 
   const maintenanceCalories = currentDay.maintenanceCalories;
-  const remainingCalories = Math.max(
-    0,
-    maintenanceCalories - intakeCalories
-  );
+  const remainingCalories = Math.max(0, maintenanceCalories - intakeCalories);
 
   const progressPercent =
     maintenanceCalories > 0
       ? Math.min((intakeCalories / maintenanceCalories) * 100, 100)
       : 0;
-
-
-
-
-
-
-
-
-
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -129,7 +113,7 @@ export default function Index() {
             themeVariant="light"
           />
         </View>
-                <View style={styles.daysRow}>
+        <View style={styles.daysRow}>
           {sevenDayRange.map((date) => {
             const dateKey = getDateKey(date);
             const isSelected = dateKey === selectedDateKey;
@@ -159,7 +143,7 @@ export default function Index() {
             );
           })}
         </View>
-                <View style={styles.calorieSummary}>
+        <View style={styles.calorieSummary}>
           <View style={styles.calorieSummaryHeader}>
             <Text style={styles.calorieSummaryTitle}>Calories</Text>
             <Text style={styles.calorieSummaryTotal}>
@@ -169,19 +153,14 @@ export default function Index() {
 
           <View style={styles.progressTrack}>
             <View
-              style={[
-                styles.progressFill,
-                { width: `${progressPercent}%` },
-              ]}
+              style={[styles.progressFill, { width: `${progressPercent}%` }]}
             />
           </View>
 
           <View style={styles.calorieValues}>
             <View style={styles.calorieValue}>
               <Text style={styles.calorieValueLabel}>Intake</Text>
-              <Text style={styles.calorieValueNumber}>
-                {intakeCalories}
-              </Text>
+              <Text style={styles.calorieValueNumber}>{intakeCalories}</Text>
             </View>
 
             <View style={styles.calorieValue}>
@@ -193,11 +172,25 @@ export default function Index() {
 
             <View style={styles.calorieValue}>
               <Text style={styles.calorieValueLabel}>Left</Text>
-              <Text style={styles.calorieValueNumber}>
-                {remainingCalories}
-              </Text>
+              <Text style={styles.calorieValueNumber}>{remainingCalories}</Text>
             </View>
           </View>
+        </View>
+        <View style={styles.mealLogHeader}>
+          <Text style={styles.mealLogTitle}>Meal Log</Text>
+
+          <Pressable
+            style={styles.addMealButton}
+            onPress={() =>
+              router.push({
+                pathname: "/addMeal",
+                params: { date: selectedDateKey },
+              })
+            }
+            accessibilityLabel="Add meal"
+          >
+            <Text style={styles.addMealButtonText}>+</Text>
+          </Pressable>
         </View>
       </View>
     </SafeAreaView>
@@ -295,7 +288,7 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: "600",
   },
-    daysRow: {
+  daysRow: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
@@ -323,7 +316,7 @@ const styles = StyleSheet.create({
   selectedDayNumber: {
     color: "#ffffff",
   },
-    calorieSummary: {
+  calorieSummary: {
     backgroundColor: "#f6f6f8",
     borderRadius: 16,
     padding: 18,
@@ -370,5 +363,29 @@ const styles = StyleSheet.create({
   calorieValueNumber: {
     fontSize: 18,
     fontWeight: "700",
+  },
+  mealLogHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 12,
+  },
+  mealLogTitle: {
+    fontSize: 20,
+    fontWeight: "700",
+  },
+  addMealButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: "#6b9cff",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  addMealButtonText: {
+    color: "#ffffff",
+    fontSize: 26,
+    fontWeight: "400",
+    lineHeight: 28,
   },
 });
