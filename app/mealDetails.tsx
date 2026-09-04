@@ -117,18 +117,6 @@ export default function MealDetails() {
 
   return (
     <ScrollView contentContainerStyle={styles.content}>
-      <View style={styles.header}>
-        <Pressable onPress={() => router.back()}>
-          <Text style={styles.cancelText}>Cancel</Text>
-        </Pressable>
-
-        <Text style={styles.title}>Meal details</Text>
-
-        <Pressable onPress={handleSave}>
-          <Text style={styles.saveText}>Save</Text>
-        </Pressable>
-      </View>
-
       <Text style={styles.label}>Meal name</Text>
       <TextInput
         value={name}
@@ -154,7 +142,9 @@ export default function MealDetails() {
         keyboardType="number-pad"
         style={styles.input}
       />
-
+      <Pressable style={styles.saveButton} onPress={handleSave}>
+        <Text style={styles.saveButtonText}>Save changes</Text>
+      </Pressable>
       <Pressable style={styles.deleteButton} onPress={handleDelete}>
         <Text style={styles.deleteButtonText}>Delete meal</Text>
       </Pressable>
@@ -163,6 +153,10 @@ export default function MealDetails() {
 }
 
 const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    backgroundColor: "#ffffff",
+  },
   content: {
     flexGrow: 1,
     padding: 24,
@@ -222,6 +216,19 @@ const styles = StyleSheet.create({
   },
   deleteButtonText: {
     color: "#c62828",
+    fontSize: 16,
+    fontWeight: "700",
+  },
+  saveButton: {
+    minHeight: 50,
+    marginTop: 24,
+    borderRadius: 10,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#6b9cff",
+  },
+  saveButtonText: {
+    color: "#ffffff",
     fontSize: 16,
     fontWeight: "700",
   },

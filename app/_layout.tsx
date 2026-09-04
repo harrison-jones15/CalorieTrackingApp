@@ -12,7 +12,9 @@ export default function RootLayout() {
       <Stack.Screen
         name="mealDetails"
         options={{
-          headerShown: false,
+          title: "Meal Details",
+          headerShown: true,
+          headerBackTitle: "Meals",
         }}
       />
     </Stack>
