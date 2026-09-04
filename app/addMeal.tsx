@@ -75,13 +75,11 @@ export default function AddMeal() {
 
     if (
       !calories.trim() ||
-      !Number.isFinite(calorieValue) ||
-      calorieValue <= 0
+      !/^\d+$/.test(calories.trim()) ||
+      !Number.isInteger(calorieValue) ||
+      calorieValue < 0
     ) {
-      Alert.alert(
-        "Calories required",
-        "Enter a calorie value greater than zero.",
-      );
+      Alert.alert("Invalid calories", "Enter a whole number of zero or more.");
       return;
     }
 

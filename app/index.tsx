@@ -92,13 +92,11 @@ export default function Index() {
 
             if (
               !value?.trim() ||
-              !Number.isFinite(updatedCalories) ||
+              !/^\d+$/.test(value.trim()) ||
+              !Number.isInteger(updatedCalories) ||
               updatedCalories <= 0
             ) {
-              Alert.alert(
-                "Invalid calories",
-                "Enter a calorie value greater than zero.",
-              );
+              Alert.alert("Invalid calories", "Enter a positive whole number.");
               return;
             }
 

@@ -89,11 +89,13 @@ export default function MealDetails() {
 
     const calorieValue = Number(calories);
 
-    if (!Number.isFinite(calorieValue) || calorieValue <= 0) {
-      Alert.alert(
-        "Calories required",
-        "Enter a calorie value greater than zero.",
-      );
+    if (
+      !calories.trim() ||
+      !/^\d+$/.test(calories.trim()) ||
+      !Number.isInteger(calorieValue) ||
+      calorieValue < 0
+    ) {
+      Alert.alert("Invalid calories", "Enter a whole number of zero or more.");
       return;
     }
 
