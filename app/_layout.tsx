@@ -10,6 +10,14 @@ export default function RootLayout() {
         }}
       />
       <Stack.Screen
+        name="addMeal"
+        options={{
+          title: "Add Meal",
+          headerShown: true,
+          headerBackTitle: "Back",
+        }}
+      />
+      <Stack.Screen
         name="mealDetails"
         options={{
           title: "Meal Details",
