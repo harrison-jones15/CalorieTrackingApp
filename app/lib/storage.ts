@@ -175,3 +175,46 @@ export async function loadSettings(): Promise<UserSettings> {
 export async function saveSettings(settings: UserSettings): Promise<void> {
   await AsyncStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings));
 }
+
+export async function updateMaintenanceCalories(
+  date: string,
+  maintenanceCalories: number,
+): Promise<DailyLogsByDate> {
+  const dailyLogs = await loadDailyLogs();
+
+  const existingDay: DailyLog = dailyLogs[date] ?? {
+    date,
+    maintenanceCalories,
+    items: [],
+    totals: {
+      consumedCalories: 0,
+      remainingCalories: maintenanceCalories,
+    },
+  };
+
+  const consumedCalories = existingDay.items.reduce(
+    (total, item) => total + item.calories,
+    0,
+  );
+
+  const updatedDay: DailyLog = {
+    ...existingDay,
+    maintenanceCalories,
+    totals: {
+      consumedCalories,
+      remainingCalories: Math.max(0, maintenanceCalories - consumedCalories),
+    },
+  };
+
+  const updatedLogs = {
+    ...dailyLogs,
+    [date]: updatedDay,
+  };
+
+  await AsyncStorage.setItem(
+    DAILY_LOGS_STORAGE_KEY,
+    JSON.stringify(updatedLogs),
+  );
+
+  return updatedLogs;
+}

@@ -2,9 +2,13 @@ import { Ionicons } from "@expo/vector-icons";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { loadDailyLogs, loadSettings } from "./lib/storage";
+import {
+  loadDailyLogs,
+  loadSettings,
+  updateMaintenanceCalories,
+} from "./lib/storage";
 import { DailyLogsByDate, UserSettings } from "./types";
 
 function getDateKey(date: Date) {
@@ -71,6 +75,54 @@ export default function Index() {
     maintenanceCalories > 0
       ? Math.min((intakeCalories / maintenanceCalories) * 100, 100)
       : 0;
+
+  const handleMaintenancePress = () => {
+    Alert.prompt(
+      "Maintenance calories",
+      `Enter the maintenance calories for ${selectedDateKey}.`,
+      [
+        {
+          text: "Cancel",
+          style: "cancel",
+        },
+        {
+          text: "Update",
+          onPress: async (value?: string) => {
+            const updatedCalories = Number(value?.trim());
+
+            if (
+              !value?.trim() ||
+              !Number.isFinite(updatedCalories) ||
+              updatedCalories <= 0
+            ) {
+              Alert.alert(
+                "Invalid calories",
+                "Enter a calorie value greater than zero.",
+              );
+              return;
+            }
+
+            try {
+              const updatedLogs = await updateMaintenanceCalories(
+                selectedDateKey,
+                updatedCalories,
+              );
+
+              setDailyLogsByDate(updatedLogs);
+            } catch {
+              Alert.alert(
+                "Unable to update",
+                "The maintenance calories could not be updated.",
+              );
+            }
+          },
+        },
+      ],
+      "plain-text",
+      String(maintenanceCalories),
+      "number-pad",
+    );
+  };
 
   useFocusEffect(
     useCallback(() => {
@@ -165,12 +217,17 @@ export default function Index() {
               <Text style={styles.calorieValueNumber}>{intakeCalories}</Text>
             </View>
 
-            <View style={styles.calorieValue}>
+            <Pressable
+              style={styles.calorieValue}
+              onPress={handleMaintenancePress}
+              accessibilityRole="button"
+              accessibilityLabel="Change maintenance calories"
+            >
               <Text style={styles.calorieValueLabel}>Maintenance</Text>
               <Text style={styles.calorieValueNumber}>
                 {maintenanceCalories}
               </Text>
-            </View>
+            </Pressable>
 
             <View style={styles.calorieValue}>
               <Text style={styles.calorieValueLabel}>Left</Text>
