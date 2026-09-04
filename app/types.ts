@@ -20,6 +20,7 @@ export interface DailyTotals {
 export interface DailyLog {
   date: string; // ISO date-time string
   maintenanceCalories: number;
+  weight?: number;
   items: LogEntry[];
   totals: DailyTotals;
 }
