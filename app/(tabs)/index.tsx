@@ -9,8 +9,8 @@ import {
   loadSettings,
   updateMaintenanceCalories,
   updateWeightForDate,
-} from "./lib/storage";
-import { DailyLogsByDate, UserSettings } from "./types";
+} from "../lib/storage";
+import { DailyLogsByDate, UserSettings } from "../types";
 
 function getDateKey(date: Date) {
   const year = date.getFullYear();

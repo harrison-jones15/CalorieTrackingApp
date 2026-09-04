@@ -4,11 +4,12 @@ export default function RootLayout() {
   return (
     <Stack>
       <Stack.Screen
-        name="index"
+        name="(tabs)"
         options={{
           headerShown: false,
         }}
       />
+
       <Stack.Screen
         name="addMeal"
         options={{
@@ -17,6 +18,7 @@ export default function RootLayout() {
           headerBackTitle: "Back",
         }}
       />
+
       <Stack.Screen
         name="mealDetails"
         options={{
@@ -25,6 +27,7 @@ export default function RootLayout() {
           headerBackTitle: "Meals",
         }}
       />
+
       <Stack.Screen
         name="settings"
         options={{
