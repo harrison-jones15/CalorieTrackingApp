@@ -14,7 +14,7 @@ import {
   TextInput,
   View,
 } from "react-native";
-import { addMealToDate } from "./lib/storage";
+import { addMealToDate, loadSettings } from "./lib/storage";
 import { LogEntry } from "./types";
 
 function parseDate(dateParam?: string) {
@@ -94,7 +94,12 @@ export default function AddMeal() {
     };
 
     try {
-      await addMealToDate(date ?? getDateKey(selectedDay), newMeal, 2200);
+      const settings = await loadSettings();
+      await addMealToDate(
+        date ?? getDateKey(selectedDay),
+        newMeal,
+        settings.defaultMaintenanceCalories,
+      );
       router.back();
     } catch {
       Alert.alert(

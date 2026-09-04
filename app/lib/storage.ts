@@ -1,7 +1,13 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { DailyLog, DailyLogsByDate, LogEntry } from "../types";
+import { DailyLog, DailyLogsByDate, LogEntry, UserSettings } from "../types";
 
 const DAILY_LOGS_STORAGE_KEY = "daily-logs";
+
+const SETTINGS_STORAGE_KEY = "user-settings";
+
+const defaultSettings: UserSettings = {
+  defaultMaintenanceCalories: 2200,
+};
 
 export async function loadDailyLogs(): Promise<DailyLogsByDate> {
   const storedLogs = await AsyncStorage.getItem(DAILY_LOGS_STORAGE_KEY);
@@ -147,4 +153,25 @@ export async function deleteMealFromDate(
   );
 
   return updatedLogs;
+}
+
+export async function loadSettings(): Promise<UserSettings> {
+  const storedSettings = await AsyncStorage.getItem(SETTINGS_STORAGE_KEY);
+
+  if (!storedSettings) {
+    return defaultSettings;
+  }
+
+  try {
+    return {
+      ...defaultSettings,
+      ...JSON.parse(storedSettings),
+    };
+  } catch {
+    return defaultSettings;
+  }
+}
+
+export async function saveSettings(settings: UserSettings): Promise<void> {
+  await AsyncStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings));
 }

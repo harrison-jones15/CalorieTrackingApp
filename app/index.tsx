@@ -1,19 +1,11 @@
+import { Ionicons } from "@expo/vector-icons";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { loadDailyLogs } from "./lib/storage";
-import { DailyLogsByDate } from "./types";
-
-function formatDate(date: Date) {
-  return date.toLocaleDateString(undefined, {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  });
-}
+import { loadDailyLogs, loadSettings } from "./lib/storage";
+import { DailyLogsByDate, UserSettings } from "./types";
 
 function getDateKey(date: Date) {
   const year = date.getFullYear();
@@ -51,9 +43,9 @@ export default function Index() {
   const sevenDayRange = getSevenDayRange(selectedDate);
   const selectedDateKey = getDateKey(selectedDate);
 
-  const settings = {
+  const [settings, setSettings] = useState<UserSettings>({
     defaultMaintenanceCalories: 2200,
-  };
+  });
 
   const [dailyLogsByDate, setDailyLogsByDate] = useState<DailyLogsByDate>({});
 
@@ -83,12 +75,15 @@ export default function Index() {
   useFocusEffect(
     useCallback(() => {
       let isMounted = true;
-
       async function loadLogs() {
-        const logs = await loadDailyLogs();
+        const [logs, loadedSettings] = await Promise.all([
+          loadDailyLogs(),
+          loadSettings(),
+        ]);
 
         if (isMounted) {
           setDailyLogsByDate(logs);
+          setSettings(loadedSettings);
         }
       }
 
@@ -111,6 +106,14 @@ export default function Index() {
             onChange={handleDateChange}
             themeVariant="light"
           />
+
+          <Pressable
+            style={styles.settingsButton}
+            onPress={() => router.push("/settings")}
+            accessibilityLabel="Settings"
+          >
+            <Ionicons name="settings-outline" size={24} color="#333333" />
+          </Pressable>
         </View>
         <View style={styles.daysRow}>
           {sevenDayRange.map((date) => {
@@ -451,5 +454,11 @@ const styles = StyleSheet.create({
   emptyMealText: {
     color: "#666666",
     fontSize: 15,
+  },
+  settingsButton: {
+    width: 40,
+    height: 40,
+    alignItems: "center",
+    justifyContent: "center",
   },
 });

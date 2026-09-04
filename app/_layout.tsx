@@ -17,6 +17,14 @@ export default function RootLayout() {
           headerBackTitle: "Meals",
         }}
       />
+      <Stack.Screen
+        name="settings"
+        options={{
+          title: "Settings",
+          headerShown: true,
+          headerBackTitle: "Back",
+        }}
+      />
     </Stack>
   );
 }
