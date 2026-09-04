@@ -103,8 +103,6 @@ export default function Index() {
     <SafeAreaView style={styles.safe}>
       <View style={styles.container}>
         <View style={styles.datePickerRow}>
-          <Text style={styles.dateLabel}>Selected day</Text>
-
           <DateTimePicker
             value={selectedDate}
             mode="date"
