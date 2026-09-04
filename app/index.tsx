@@ -1,8 +1,9 @@
 import DateTimePicker from "@react-native-community/datetimepicker";
-import { useRouter } from "expo-router";
-import { useState } from "react";
+import { useFocusEffect, useRouter } from "expo-router";
+import { useCallback, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { loadDailyLogs } from "./lib/storage";
 import { DailyLogsByDate } from "./types";
 
 function formatDate(date: Date) {
@@ -30,6 +31,13 @@ function getSevenDayRange(selectedDate: Date) {
   });
 }
 
+function formatMealTime(datetimeEaten: string) {
+  return new Date(datetimeEaten).toLocaleTimeString(undefined, {
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
+
 export default function Index() {
   const router = useRouter();
   const [selectedDate, setSelectedDate] = useState(new Date());
@@ -47,34 +55,7 @@ export default function Index() {
     defaultMaintenanceCalories: 2200,
   };
 
-  const dailyLogsByDate: DailyLogsByDate = {
-    "2026-09-01": {
-      date: "2026-09-01",
-      maintenanceCalories: 2200,
-      items: [
-        {
-          id: "1",
-          name: "Breakfast",
-          description: "Toast and eggs",
-          calories: 420,
-          datetimeEaten: "2026-09-01T08:30:00",
-        },
-      ],
-      totals: {
-        consumedCalories: 420,
-        remainingCalories: 1780,
-      },
-    },
-    "2026-09-02": {
-      date: "2026-09-02",
-      maintenanceCalories: 2200,
-      items: [],
-      totals: {
-        consumedCalories: 0,
-        remainingCalories: 2200,
-      },
-    },
-  };
+  const [dailyLogsByDate, setDailyLogsByDate] = useState<DailyLogsByDate>({});
 
   const currentDay = dailyLogsByDate[selectedDateKey] ?? {
     date: selectedDateKey,
@@ -98,6 +79,26 @@ export default function Index() {
     maintenanceCalories > 0
       ? Math.min((intakeCalories / maintenanceCalories) * 100, 100)
       : 0;
+
+  useFocusEffect(
+    useCallback(() => {
+      let isMounted = true;
+
+      async function loadLogs() {
+        const logs = await loadDailyLogs();
+
+        if (isMounted) {
+          setDailyLogsByDate(logs);
+        }
+      }
+
+      loadLogs();
+
+      return () => {
+        isMounted = false;
+      };
+    }, []),
+  );
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -189,6 +190,33 @@ export default function Index() {
           >
             <Text style={styles.addMealButtonText}>+</Text>
           </Pressable>
+        </View>
+        <View style={styles.mealList}>
+          {currentDay.items.length === 0 ? (
+            <Text style={styles.emptyMealText}>
+              No meals logged for this day.
+            </Text>
+          ) : (
+            currentDay.items.map((item) => (
+              <Pressable
+                key={item.id}
+                style={styles.mealRow}
+                onPress={() => {
+                  // Detail-screen navigation will be added next.
+                }}
+              >
+                <Text style={styles.mealTime}>
+                  {formatMealTime(item.datetimeEaten)}
+                </Text>
+
+                <Text style={styles.mealName} numberOfLines={1}>
+                  {item.name ?? "Unnamed meal"}
+                </Text>
+
+                <Text style={styles.mealCalories}>{item.calories} kcal</Text>
+              </Pressable>
+            ))
+          )}
         </View>
       </View>
     </SafeAreaView>
@@ -385,5 +413,37 @@ const styles = StyleSheet.create({
     fontSize: 26,
     fontWeight: "400",
     lineHeight: 28,
+  },
+  mealList: {
+    gap: 10,
+  },
+  mealRow: {
+    minHeight: 56,
+    paddingHorizontal: 14,
+    borderRadius: 12,
+    backgroundColor: "#f6f6f8",
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  mealTime: {
+    width: 76,
+    fontSize: 14,
+    color: "#666666",
+  },
+  mealName: {
+    flex: 1,
+    marginHorizontal: 10,
+    fontSize: 16,
+    fontWeight: "600",
+    color: "#222222",
+  },
+  mealCalories: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: "#333333",
+  },
+  emptyMealText: {
+    color: "#666666",
+    fontSize: 15,
   },
 });

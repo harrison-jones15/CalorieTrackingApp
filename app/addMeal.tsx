@@ -14,6 +14,7 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { addMealToDate } from "./lib/storage";
 import { LogEntry } from "./types";
 
 function parseDate(dateParam?: string) {
@@ -33,6 +34,14 @@ function formatDate(date: Date) {
     day: "numeric",
     year: "numeric",
   });
+}
+
+function getDateKey(date: Date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
 }
 
 export default function AddMeal() {
@@ -61,7 +70,7 @@ export default function AddMeal() {
     }
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     const calorieValue = Number(calories);
 
     if (
@@ -84,8 +93,15 @@ export default function AddMeal() {
       datetimeEaten: mealTime.toISOString(),
     };
 
-    console.log(newMeal);
-    router.back();
+    try {
+      await addMealToDate(date ?? getDateKey(selectedDay), newMeal, 2200);
+      router.back();
+    } catch {
+      Alert.alert(
+        "Unable to save meal",
+        "Something went wrong while saving this meal.",
+      );
+    }
   };
 
   return (
