@@ -218,3 +218,36 @@ export async function updateMaintenanceCalories(
 
   return updatedLogs;
 }
+
+export async function updateWeightForDate(
+  date: string,
+  weight: number,
+  defaultMaintenanceCalories: number,
+): Promise<DailyLogsByDate> {
+  const dailyLogs = await loadDailyLogs();
+
+  const existingDay: DailyLog = dailyLogs[date] ?? {
+    date,
+    maintenanceCalories: defaultMaintenanceCalories,
+    items: [],
+    totals: {
+      consumedCalories: 0,
+      remainingCalories: defaultMaintenanceCalories,
+    },
+  };
+
+  const updatedLogs = {
+    ...dailyLogs,
+    [date]: {
+      ...existingDay,
+      weight,
+    },
+  };
+
+  await AsyncStorage.setItem(
+    DAILY_LOGS_STORAGE_KEY,
+    JSON.stringify(updatedLogs),
+  );
+
+  return updatedLogs;
+}

@@ -8,6 +8,7 @@ import {
   loadDailyLogs,
   loadSettings,
   updateMaintenanceCalories,
+  updateWeightForDate,
 } from "./lib/storage";
 import { DailyLogsByDate, UserSettings } from "./types";
 
@@ -122,6 +123,55 @@ export default function Index() {
     );
   };
 
+  const handleWeightPress = () => {
+    Alert.prompt(
+      "Weight",
+      `Enter your weight for ${selectedDateKey}.`,
+      [
+        {
+          text: "Cancel",
+          style: "cancel",
+        },
+        {
+          text: "Update",
+          onPress: async (value?: string) => {
+            const updatedWeight = Number(value?.trim());
+
+            if (
+              !value?.trim() ||
+              !Number.isFinite(updatedWeight) ||
+              updatedWeight <= 0
+            ) {
+              Alert.alert(
+                "Invalid weight",
+                "Enter a weight greater than zero.",
+              );
+              return;
+            }
+
+            try {
+              const updatedLogs = await updateWeightForDate(
+                selectedDateKey,
+                updatedWeight,
+                settings.defaultMaintenanceCalories,
+              );
+
+              setDailyLogsByDate(updatedLogs);
+            } catch {
+              Alert.alert(
+                "Unable to update",
+                "The weight could not be updated.",
+              );
+            }
+          },
+        },
+      ],
+      "plain-text",
+      currentDay.weight === undefined ? "" : String(currentDay.weight),
+      "decimal-pad",
+    );
+  };
+
   useFocusEffect(
     useCallback(() => {
       let isMounted = true;
@@ -233,6 +283,19 @@ export default function Index() {
             </View>
           </View>
         </View>
+        <Pressable
+          style={styles.weightRow}
+          onPress={handleWeightPress}
+          accessibilityRole="button"
+          accessibilityLabel="Change weight"
+        >
+          <Text style={styles.weightLabel}>Weight</Text>
+          <Text style={styles.weightValue}>
+            {currentDay.weight !== undefined
+              ? `${currentDay.weight}kg`
+              : "Add weight"}
+          </Text>
+        </Pressable>
         <View style={styles.mealLogHeader}>
           <Text style={styles.mealLogTitle}>Meal Log</Text>
 
@@ -515,5 +578,24 @@ const styles = StyleSheet.create({
     height: 40,
     alignItems: "center",
     justifyContent: "center",
+  },
+  weightRow: {
+    minHeight: 52,
+    paddingHorizontal: 16,
+    borderRadius: 12,
+    backgroundColor: "#f6f6f8",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 24,
+  },
+  weightLabel: {
+    fontSize: 17,
+    fontWeight: "600",
+    color: "#222222",
+  },
+  weightValue: {
+    fontSize: 16,
+    color: "#666666",
   },
 });
