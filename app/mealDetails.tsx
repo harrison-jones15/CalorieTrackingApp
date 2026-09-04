@@ -1,3 +1,6 @@
+import DateTimePicker, {
+    DateTimePickerEvent,
+} from "@react-native-community/datetimepicker";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import {
@@ -30,6 +33,7 @@ export default function MealDetails() {
   const date = getParam(params.date);
   const mealId = getParam(params.mealId);
 
+  const [mealTime, setMealTime] = useState(new Date());
   const [meal, setMeal] = useState<LogEntry | null>(null);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -45,15 +49,38 @@ export default function MealDetails() {
       const foundMeal = logs[date]?.items.find((item) => item.id === mealId);
 
       if (foundMeal) {
+        const savedMealTime = new Date(foundMeal.datetimeEaten);
+
         setMeal(foundMeal);
         setName(foundMeal.name ?? "");
         setDescription(foundMeal.description ?? "");
         setCalories(String(foundMeal.calories));
+        setMealTime(savedMealTime);
       }
     }
 
     loadMeal();
   }, [date, mealId]);
+
+  const handleTimeChange = (
+    _event: DateTimePickerEvent,
+    selectedTime?: Date,
+  ) => {
+    if (!selectedTime) {
+      return;
+    }
+
+    const updatedTime = new Date(mealTime);
+
+    updatedTime.setHours(
+      selectedTime.getHours(),
+      selectedTime.getMinutes(),
+      0,
+      0,
+    );
+
+    setMealTime(updatedTime);
+  };
 
   const handleSave = async () => {
     if (!date || !meal) {
@@ -75,6 +102,7 @@ export default function MealDetails() {
       name: name.trim() || undefined,
       description: description.trim() || undefined,
       calories: calorieValue,
+      datetimeEaten: mealTime.toISOString(),
     };
 
     try {
@@ -117,6 +145,19 @@ export default function MealDetails() {
 
   return (
     <ScrollView contentContainerStyle={styles.content}>
+      <Text style={styles.label}>Meal time</Text>
+
+      <View style={styles.timeRow}>
+        <Text style={styles.timeRowLabel}>Time eaten</Text>
+
+        <DateTimePicker
+          value={mealTime}
+          mode="time"
+          display="compact"
+          onChange={handleTimeChange}
+          themeVariant="light"
+        />
+      </View>
       <Text style={styles.label}>Meal name</Text>
       <TextInput
         value={name}
@@ -231,5 +272,16 @@ const styles = StyleSheet.create({
     color: "#ffffff",
     fontSize: 16,
     fontWeight: "700",
+  },
+  timeRow: {
+    minHeight: 52,
+    paddingHorizontal: 4,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  timeRowLabel: {
+    fontSize: 17,
+    color: "#222222",
   },
 });
