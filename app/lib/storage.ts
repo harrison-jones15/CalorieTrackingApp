@@ -64,3 +64,87 @@ export async function addMealToDate(
 
   return updatedLogs;
 }
+
+export async function updateMealInDate(
+  date: string,
+  updatedMeal: LogEntry,
+): Promise<DailyLogsByDate> {
+  const dailyLogs = await loadDailyLogs();
+  const existingDay = dailyLogs[date];
+
+  if (!existingDay) {
+    throw new Error("Day not found");
+  }
+
+  const items = existingDay.items.map((item) =>
+    item.id === updatedMeal.id ? updatedMeal : item,
+  );
+
+  const consumedCalories = items.reduce(
+    (total, item) => total + item.calories,
+    0,
+  );
+
+  const updatedLogs = {
+    ...dailyLogs,
+    [date]: {
+      ...existingDay,
+      items,
+      totals: {
+        consumedCalories,
+        remainingCalories: Math.max(
+          0,
+          existingDay.maintenanceCalories - consumedCalories,
+        ),
+      },
+    },
+  };
+
+  await AsyncStorage.setItem(
+    DAILY_LOGS_STORAGE_KEY,
+    JSON.stringify(updatedLogs),
+  );
+
+  return updatedLogs;
+}
+
+export async function deleteMealFromDate(
+  date: string,
+  mealId: string,
+): Promise<DailyLogsByDate> {
+  const dailyLogs = await loadDailyLogs();
+  const existingDay = dailyLogs[date];
+
+  if (!existingDay) {
+    throw new Error("Day not found");
+  }
+
+  const items = existingDay.items.filter((item) => item.id !== mealId);
+
+  const consumedCalories = items.reduce(
+    (total, item) => total + item.calories,
+    0,
+  );
+
+  const updatedLogs = {
+    ...dailyLogs,
+    [date]: {
+      ...existingDay,
+      items,
+      totals: {
+        consumedCalories,
+        remainingCalories: Math.max(
+          0,
+          existingDay.maintenanceCalories - consumedCalories,
+        ),
+      },
+    },
+  };
+
+  await AsyncStorage.setItem(
+    DAILY_LOGS_STORAGE_KEY,
+    JSON.stringify(updatedLogs),
+  );
+
+  return updatedLogs;
+}

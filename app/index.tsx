@@ -201,9 +201,15 @@ export default function Index() {
               <Pressable
                 key={item.id}
                 style={styles.mealRow}
-                onPress={() => {
-                  // Detail-screen navigation will be added next.
-                }}
+                onPress={() =>
+                  router.push({
+                    pathname: "/mealDetails",
+                    params: {
+                      date: selectedDateKey,
+                      mealId: item.id,
+                    },
+                  })
+                }
               >
                 <Text style={styles.mealTime}>
                   {formatMealTime(item.datetimeEaten)}
