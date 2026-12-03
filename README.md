@@ -1,50 +1,62 @@
-# Welcome to your Expo app 👋
+# CalorieTrackingApp
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A mobile calorie and weight tracker built with Expo, React Native, and TypeScript.
 
-## Get started
+## Features
 
-1. Install dependencies
+- View a daily meal log and calorie intake for a selected date.
+- Add, edit, and delete meals, including meal time, optional name and description, and calories.
+- Set a default daily maintenance calorie value and override it for individual days.
+- Record daily weight in kilograms.
+- Review weekly calorie and weight charts, with swipe navigation between weeks.
 
-   ```bash
-   npm install
-   ```
+## Requirements
 
-2. Start the app
+- Node.js and npm
+- An Android or iOS device/emulator for native app development, or a browser for web
 
-   ```bash
-   npx expo start
-   ```
+## Getting started
 
-In the output, you'll find options to open the app in a
+Install dependencies:
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```sh
+npm install
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Start the Expo development server:
 
-## Learn more
+```sh
+npx expo start
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+You can also start a specific target with the npm scripts:
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```sh
+npm run android
+npm run ios
+npm run web
+```
 
-## Join the community
+Run the linter:
 
-Join our community of developers creating universal apps.
+```sh
+npm run lint
+```
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## Data storage
+
+Meal logs, daily weights, and settings are stored locally on the device using AsyncStorage. The app does not currently provide account-based or cloud synchronization.
+
+## Project structure
+
+```text
+app/
+  (tabs)/
+    index.tsx       Daily log and calorie summary
+    charts.tsx      Weekly calorie and weight charts
+  addMeal.tsx       Add a meal
+  mealDetails.tsx   Edit or delete a meal
+  settings.tsx      Set default maintenance calories
+  lib/storage.ts    Local persistence
+  types.ts          Shared data types
+```
